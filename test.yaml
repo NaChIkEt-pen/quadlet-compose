@@ -1,0 +1,5 @@
+services:
+  service-1:
+    container_name: test
+    network: test_network
+    publish_port: test_publish_port
