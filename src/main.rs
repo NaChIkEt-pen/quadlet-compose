@@ -6,7 +6,7 @@ use utils::{Args, Commands};
 
 fn main() {
     let args = Args::parse();
-
+    
     match &args.command {
         Some(Commands::Up { file_path }) => {
             // print!("{}", file_path);

@@ -5,5 +5,7 @@ edition = "2024"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
+derive_more = { version = "2.1.1", features = ["display"] }
+enum-display = "0.2.1"
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "1"

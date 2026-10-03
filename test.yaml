@@ -1,5 +1,21 @@
+# rootfull: "true"
+  
 services:
   service-1:
+    unit: 
+      - After: basic.container
+      - Requires: basic.container
+    image: test_image_name  
     container_name: test
     network: test_network
     publish_port: test_publish_port
+    environment:
+      - puid: 1000
+      - pgid: 1000
+  service-2:
+    container_name: test2
+    network: test_network2
+    publish_port: test_publish_port2
+    environment:
+      - puid: 10001
+      - pgid: 10001  
