@@ -1,21 +1,41 @@
-# rootfull: "true"
-  
+rootfull: "true"
+
 services:
   service-1:
-    unit: 
-      - After: basic.container
-      - Requires: basic.container
-    image: test_image_name  
+    unit:
+      after: pre.container
+      requires: pre.container
+    image: test_image_name
     container_name: test
     network: test_network
-    publish_port: test_publish_port
+    publish_port:
+      - test_publish_port
+      - test_publish_port_2
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volume:
+      - /src_dir:/dest_dir
+      - /src_dir_1:/dest_dir_1:ro
     environment:
       - puid: 1000
       - pgid: 1000
-  service-2:
-    container_name: test2
-    network: test_network2
-    publish_port: test_publish_port2
-    environment:
-      - puid: 10001
-      - pgid: 10001  
+    labels:
+      - label_1: value_1
+      - label_2: value_2
+  # service-2:
+  #   image: test_image_name2
+  #   container_name: test2
+  #   network: test_network2
+  #   publish_port:
+  #     - test_publish_port_2
+  #     - test_publish_port_2_1
+  #   dns:
+  #     - 1.1.1.1.1
+  #     - 8.8.8.8.8
+  #   volume:
+  #     - /src_dir:/dest_dir_22
+  #     - /src_dir_1:/dest_dir_22
+  #   environment:
+  #     - puid: 10001
+  #     - pgid: 10001

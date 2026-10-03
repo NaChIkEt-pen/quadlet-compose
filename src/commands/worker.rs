@@ -13,7 +13,6 @@ pub fn shared_worker_parser(file_path: &str) -> Result<Config, Box<dyn Error>> {
         // }
         println!("{name} -> file = {}", svc.container_name);
         println!("{name} -> file = {}", svc.network);
-        println!("{name} -> file = {}", svc.publish_port);
 
         for item in &svc.environment {
             for (key, value) in item {
@@ -24,6 +23,27 @@ pub fn shared_worker_parser(file_path: &str) -> Result<Config, Box<dyn Error>> {
                 println!("{} -> env = {}", key, value);
             }
         }
+
+        for item in &svc.labels {
+            for (key, value) in item {
+                println!("{} -> env = {}", key, value);
+            }
+        }
+
+        for item in &svc.publish_port {
+            println!("port_item->{}", item)
+        }
+
+        for item in &svc.dns {
+            println!("dns_item->{}", item)
+        }
+
+        for item in &svc.volume {
+            println!("volume_item->{}", item)
+        }
+        
+        println!("after->{}",svc.unit.after );
+        println!("required->{}",svc.unit.requires );
     }
     Ok(config)
 }
