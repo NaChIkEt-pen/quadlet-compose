@@ -86,7 +86,7 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
         }
         res_string.push_str(&unit_data.requires);
     }
-
+    res_string.push_str("\n\n");
     Ok(res_string)
 }
 
