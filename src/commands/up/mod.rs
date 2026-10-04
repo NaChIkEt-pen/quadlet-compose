@@ -21,7 +21,7 @@ pub fn up_main(file_path: &str) {
             }
         };
 
-        println!("{}", unit_data);
+        // println!("{}", unit_data);
         // let container_data = match shared_worker::shared_container_builder(&config) {
         //     Ok(data) => data,
         //     Err(e) => {
