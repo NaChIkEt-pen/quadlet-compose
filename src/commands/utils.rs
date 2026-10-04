@@ -49,8 +49,6 @@ pub struct Service {
     pub image: String,
     pub container_name: String,
     #[serde(default)]
-    pub network: String,
-    #[serde(default)]
     pub publish_port: Vec<String>,
     #[serde(default)]
     pub volume: Vec<String>,

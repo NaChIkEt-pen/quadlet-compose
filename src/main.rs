@@ -10,7 +10,7 @@ fn main() {
     match &args.command {
         Some(Commands::Up { file_path }) => {
             // print!("{}", file_path);
-            commands::up::up_main(file_path)
+            up_main(file_path)
         }
         Some(Commands::Down { file_path }) => {
             print!("{}", file_path);

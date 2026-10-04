@@ -1,4 +1,5 @@
 mod worker;
+use crate::commands::utils::Config;
 use crate::commands::worker as shared_worker;
 
 pub fn up_main(file_path: &str) {

@@ -34,7 +34,6 @@ services:
   # service-2:
   #   image: test_image_name2
   #   container_name: test2
-  #   network: test_network2
   #   publish_port:
   #     - test_publish_port_2
   #     - test_publish_port_2_1
