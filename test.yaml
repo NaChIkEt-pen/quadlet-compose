@@ -1,13 +1,21 @@
 rootfull: "true"
+network: test_network
 
 services:
   service-1:
+    # UNIT
     unit:
+      description: test_service_1
       after: pre.container
-      requires: pre.container
+      requires: pre.container pre_2.container 
+    # CONTAINER
     image: test_image_name
     container_name: test
-    network: test_network
+    # addcapability
+    # adddevice
+    # addhost
+    # annotation
+    # apparmor
     publish_port:
       - test_publish_port
       - test_publish_port_2

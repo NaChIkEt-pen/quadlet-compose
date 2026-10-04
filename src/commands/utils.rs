@@ -6,7 +6,7 @@ fn rootfull_default() -> bool {
     false
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Default, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
     #[serde(default = "rootfull_default")]
@@ -34,12 +34,15 @@ pub enum LabelsValue {
 #[derive(Debug, Deserialize, Serialize, Default)]
 pub struct UnitValue {
     #[serde(default)]
+    pub description: String,
+    #[serde(default)]
     pub after: String,
     #[serde(default)]
     pub requires: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Service {
     #[serde(default)]
     pub unit: UnitValue,

@@ -1,5 +1,5 @@
 use clap::Parser;
-
+use crate::commands::up::{up_main};
 mod commands;
 mod utils;
 use utils::{Args, Commands};
