@@ -1,4 +1,4 @@
-rootfull: "true"
+rootfull: false
 network: test_network
 
 services:
