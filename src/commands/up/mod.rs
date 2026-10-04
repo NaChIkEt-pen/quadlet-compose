@@ -27,14 +27,15 @@ pub fn up_main(file_path: &str) {
         service_file_content.push_str(&unit_data);
 
         // println!("{}", unit_data);
-        // let container_data = match shared_worker::shared_container_builder(&config) {
-        //     Ok(data) => data,
-        //     Err(e) => {
-        //         eprintln!("PARSE ERROR: {e}");
-        //         "".to_string()
-        //     }
-        // };
-
+        let container_data = match shared_worker::shared_container_builder(&config) {
+            Ok(data) => data,
+            Err(e) => {
+                eprintln!("PARSE ERROR: {e}");
+                "".to_string()
+            }
+        };
+        service_file_content.push_str(&container_data);
+        
         if config.rootfull {
             let path = format!("{ROOTFULL_FILE_PATH}/{service_name}.container");
             match shared_worker::shared_file_writer(path, service_file_content) {
