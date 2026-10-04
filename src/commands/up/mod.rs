@@ -17,6 +17,7 @@ pub fn up_main(file_path: &str) {
         let mut service_file_content = String::new();
 
         println!("Building {service_name}");
+        service_file_content.push_str("[Unit]\n");
         let unit_data = match shared_worker::shared_unit_builder(&config, &service_data) {
             Ok(data) => data,
             Err(e) => {
