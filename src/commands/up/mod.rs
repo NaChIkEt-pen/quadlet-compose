@@ -1,6 +1,8 @@
 mod worker;
 use crate::commands::utils::Config;
 use crate::commands::worker as shared_worker;
+use crate::utils::{ROOTFULL_FILE_PATH, ROOTLESS_FILE_PATH};
+use std::path::Path;
 
 pub fn up_main(file_path: &str) {
     let config = match shared_worker::shared_worker_parser(file_path) {
@@ -10,10 +12,10 @@ pub fn up_main(file_path: &str) {
             Config::default()
         }
     };
-    
-    for (service_name, service_data) in &config.services{
+
+    for (service_name, service_data) in &config.services {
         let mut service_file_content = String::new();
-        
+
         println!("Building {service_name}");
         let unit_data = match shared_worker::shared_unit_builder(&config, &service_data) {
             Ok(data) => data,
@@ -23,8 +25,7 @@ pub fn up_main(file_path: &str) {
             }
         };
         service_file_content.push_str(&unit_data);
-        
-        
+
         // println!("{}", unit_data);
         // let container_data = match shared_worker::shared_container_builder(&config) {
         //     Ok(data) => data,
@@ -34,12 +35,20 @@ pub fn up_main(file_path: &str) {
         //     }
         // };
 
-        
-        // if config.rootfull{
-        //     fs::write("/rfoutput.txt", service_file_content);
-        // }else{
-        //     fs::write("./rloutput.txt", service_file_content);
-        // }
+        if config.rootfull {
+            let path = format!("{ROOTFULL_FILE_PATH}/{service_name}.container");
+            match shared_worker::shared_file_writer(path, service_file_content) {
+                Ok(()) => println!("File written successfully"),
+                Err(e) => eprintln!("Failed to write file: {e}"),
+            }
+        } else {
+            let path = format!("{ROOTLESS_FILE_PATH}/{service_name}.container");
+            let expanded_path = shellexpand::tilde(&path);
+            let path = Path::new(&expanded_path.as_ref()).to_string_lossy().into_owned();
+            match shared_worker::shared_file_writer(path, service_file_content) {
+                Ok(()) => println!("File written successfully"),
+                Err(e) => eprintln!("Failed to write file: {e}"),
+            }
+        }
     }
-
 }
