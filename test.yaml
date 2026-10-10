@@ -3,19 +3,18 @@ network: test_network
 
 services:
   service-1:
-    # UNIT
+    ## UNIT
     unit:
-      description: test_service_1
-      after: pre.container
-      requires: pre.container pre_2.container 
-    # CONTAINER
-    image: test_image_name
-    container_name: test
+      description: Paperless Valkey broker
+    ## CONTAINER
+    
     # addcapability
     # adddevice
     # addhost
     # annotation
     # apparmor
+    image: docker.io/valkey/valkey:9-alpine
+    container_name: paperless-broker
     publish_port:
       - test_publish_port
       - test_publish_port_2
@@ -23,14 +22,17 @@ services:
       - 1.1.1.1
       - 8.8.8.8
     volume:
-      - /src_dir:/dest_dir
-      - /src_dir_1:/dest_dir_1:ro
+      - /data/app_data/paperless-ngx/redisdata:/data
     environment:
       - puid: 1000
       - pgid: 1000
     labels:
-      - label_1: value_1
-      - label_2: value_2
+      - traefik.enable: true
+    service:
+      restart: always
+    install:
+      wantedby: default.target
+      
   # service-2:
   #   image: test_image_name2
   #   container_name: test2

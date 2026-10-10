@@ -65,6 +65,7 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
     if !unit_data.description.is_empty() {
         res_string.push_str("Description=");
         res_string.push_str(&unit_data.description);
+        res_string.push_str("\n");
     }
     res_string.push_str("\n");
 
@@ -75,6 +76,7 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
             res_string.push_str(" ");
         }
         res_string.push_str(&unit_data.after);
+        res_string.push_str("\n");
     }
     res_string.push_str("\n");
 
@@ -90,9 +92,113 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
     Ok(res_string)
 }
 
-pub fn shared_container_builder(config: &Config) -> Result<String, Box<dyn Error>> {
-    let res_string = String::new();
+pub fn shared_container_builder(
+    config: &Config,
+    service: &Service,
+) -> Result<String, Box<dyn Error>> {
+    let mut res_string = String::new();
 
+    //Network
+    if !&config.network.is_empty() {
+        let temp_n_w = format!("Network={}", &config.network);
+        res_string.push_str(&temp_n_w);
+        res_string.push_str("\n\n");
+    }
+
+    //ContainerName
+    if !&service.container_name.is_empty() {
+        let temp = format!("ContainerName={}", &service.container_name);
+        res_string.push_str(&temp);
+        res_string.push_str("\n\n");
+    }
+
+    //Image
+    if !&service.image.is_empty() {
+        let temp = format!("Image={}", &service.image);
+        res_string.push_str(&temp);
+        res_string.push_str("\n\n");
+    }
+
+    //Volume
+    if !&service.volume.is_empty() {
+        for v in &service.volume {
+            let temp = format!("Volume={}", v);
+            res_string.push_str(&temp);
+            res_string.push_str("\n");
+        }
+        res_string.push_str("\n");
+    }
+
+    //DNS
+    if !&service.dns.is_empty() {
+        for v in &service.dns {
+            let temp = format!("DNS={}", v);
+            res_string.push_str(&temp);
+            res_string.push_str("\n");
+        }
+        res_string.push_str("\n");
+    }
+
+    //Environment
+    if !&service.environment.is_empty() {
+        for env in &service.environment {
+            for (key, value) in env {
+                let temp = format!("{}={}", key, value);
+                let push = format!("Environment={}", &temp);
+                res_string.push_str(&push);
+                res_string.push_str("\n");
+            }
+        }
+        res_string.push_str("\n");
+    }
+
+    //Label
+    if !&service.labels.is_empty() {
+        for env in &service.labels {
+            for (key, value) in env {
+                let temp = format!("{}={}", key, value);
+                let push = format!("Label={}", &temp);
+                res_string.push_str(&push);
+                res_string.push_str("\n");
+            }
+        }
+        res_string.push_str("\n");
+    }
+
+    Ok(res_string)
+}
+    
+pub fn shared_service_unit_builder(service: &Service) -> Result<String, Box<dyn Error>> {
+    let mut res_string = String::new();
+
+    let service_data = &service.service;
+
+    if !service_data.restart.is_empty() {
+        res_string.push_str("Restart=");
+        res_string.push_str(&service_data.restart);
+        res_string.push_str("\n");
+    }else{
+        res_string.push_str("Restart=always");
+        res_string.push_str("\n");
+    }
+    res_string.push_str("\n");
+    Ok(res_string)
+}
+
+pub fn shared_install_unit_builder(service: &Service) -> Result<String, Box<dyn Error>> {
+    let mut res_string = String::new();
+
+    let install_data = &service.install;
+
+    if !install_data.wantedby.is_empty() {
+        res_string.push_str("WantedBy=");
+        res_string.push_str(&install_data.wantedby);
+        res_string.push_str("\n");
+    }else{
+        res_string.push_str("WantedBy=default.target");
+        res_string.push_str("\n");
+    }
+    res_string.push_str("\n");
     Ok(res_string)
 }
 

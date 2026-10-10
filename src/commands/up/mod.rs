@@ -28,7 +28,7 @@ pub fn up_main(file_path: &str) {
         service_file_content.push_str(&unit_data);
 
         service_file_content.push_str("[Container]\n");
-        let container_data = match shared_worker::shared_container_builder(&config) {
+        let container_data = match shared_worker::shared_container_builder(&config, &service_data) {
             Ok(data) => data,
             Err(e) => {
                 eprintln!("PARSE ERROR: {e}");
@@ -36,6 +36,26 @@ pub fn up_main(file_path: &str) {
             }
         };
         service_file_content.push_str(&container_data);
+
+        service_file_content.push_str("[Service]\n");
+        let service_unit_data = match shared_worker::shared_service_unit_builder(&service_data) {
+            Ok(data) => data,
+            Err(e) => {
+                eprintln!("PARSE ERROR: {e}");
+                "".to_string()
+            }
+        };
+        service_file_content.push_str(&service_unit_data);
+
+        service_file_content.push_str("[Install]\n");
+        let install_unit_data = match shared_worker::shared_install_unit_builder(&service_data) {
+            Ok(data) => data,
+            Err(e) => {
+                eprintln!("PARSE ERROR: {e}");
+                "".to_string()
+            }
+        };
+        service_file_content.push_str(&install_unit_data);
         
         if config.rootfull {
             let path = format!("{ROOTFULL_FILE_PATH}/{service_name}.container");
