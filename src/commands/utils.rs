@@ -60,7 +60,6 @@ pub struct InstallValue {
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Service {
-    #[serde(default)]
     pub unit: UnitValue,
     pub image: String,
     pub container_name: String,
