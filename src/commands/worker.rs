@@ -26,7 +26,6 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
         res_string.push_str(&unit_data.description);
         res_string.push_str("\n");
     }
-    res_string.push_str("\n");
 
     if !unit_data.after.is_empty() {
         res_string.push_str("After=");
@@ -37,7 +36,6 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
         res_string.push_str(&unit_data.after);
         res_string.push_str("\n");
     }
-    res_string.push_str("\n");
 
     if !unit_data.requires.is_empty() {
         res_string.push_str("Requires=");

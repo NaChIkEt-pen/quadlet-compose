@@ -23,6 +23,7 @@ pub struct Config {
 pub enum MultiValue {
     Integer(i64),
     String(String),
+    Bool(bool)
 }
 
 // #[derive(Display, Debug, Deserialize, Serialize)]
