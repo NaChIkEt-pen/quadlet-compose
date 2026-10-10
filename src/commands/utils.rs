@@ -20,16 +20,19 @@ pub struct Config {
 
 #[derive(Display, Debug, Deserialize, Serialize)]
 #[serde(untagged)]
-pub enum EnvValue {
+pub enum MultiValue {
     Integer(i64),
     String(String),
+    Bool(bool)
 }
 
-#[derive(Display, Debug, Deserialize, Serialize)]
-#[serde(untagged)]
-pub enum LabelsValue {
-    String(String),
-}
+// #[derive(Display, Debug, Deserialize, Serialize)]
+// #[serde(untagged)]
+// pub enum LabelsValue {
+//     Integer(i64),
+//     String(String),
+//     Bool(bool)
+// }
 
 #[derive(Debug, Deserialize, Serialize, Default)]
 pub struct UnitValue {
@@ -41,10 +44,23 @@ pub struct UnitValue {
     pub requires: String,
 }
 
+#[derive(Debug, Deserialize, Serialize, Default)]
+pub struct ServiceValue {
+    // #[serde(default)]
+    // pub r#type: String,
+    #[serde(default)]
+    pub restart: String,
+}
+
+#[derive(Debug, Deserialize, Serialize, Default)]
+pub struct InstallValue {
+    #[serde(default)]
+    pub wantedby: String,
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Service {
-    #[serde(default)]
     pub unit: UnitValue,
     pub image: String,
     pub container_name: String,
@@ -55,7 +71,10 @@ pub struct Service {
     #[serde(default)]
     pub dns: Vec<String>,
     #[serde(default)]
-    pub labels: Vec<HashMap<String, LabelsValue>>,
+    pub labels: Vec<HashMap<String, MultiValue>>,
     #[serde(default)]
-    pub environment: Vec<HashMap<String, EnvValue>>,
+    pub environment: Vec<HashMap<String, MultiValue>>,
+    pub service: ServiceValue,
+    #[serde(default)]
+    pub install: InstallValue,
 }

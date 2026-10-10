@@ -32,6 +32,9 @@ pub struct Args {
     pub command: Option<Commands>,
 }
 
+
+pub const ROOTFULL_FILE_PATH: &str = "/etc/containers/systemd/";
+pub const ROOTLESS_FILE_PATH: &str = "~/.config/containers/systemd/";
 /*
   down        Stop and remove containers, networks
   remove      remove services, networks
