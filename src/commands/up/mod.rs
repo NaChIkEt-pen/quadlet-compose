@@ -71,12 +71,13 @@ pub fn up_main(file_path: &str) {
             }
         } else {
             let path = format!("{ROOTLESS_FILE_PATH}/{service_name}.container");
+            service_ls.push(service_name.to_string());
             let expanded_path = shellexpand::tilde(&path);
             let path = Path::new(&expanded_path.as_ref())
                 .to_string_lossy()
                 .into_owned();
             match shared_worker::shared_file_writer(path, service_file_content) {
-                Ok(()) => println!("File written successfully"),
+                Ok(()) => (),
                 Err(e) => eprintln!("Failed to write file: {e}"),
             }
         }
