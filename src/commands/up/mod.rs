@@ -81,16 +81,41 @@ pub fn up_main(file_path: &str) {
                 Err(e) => eprintln!("Failed to write file: {e}"),
             }
         }
-
-        let status = Command::new("systemctl")
-            .arg("--user")
-            .arg("start")
-            .arg(&service_ls[0])
-            .status()
-            .expect("Failed to execute command");
-
-        if status.success() {
-            println!("Command executed successfully.");
-        }
     }
+
+    let status = Command::new("systemctl")
+        .arg("--user")
+        .arg("daemon-reload")   
+        .status()
+        .expect("Failed to execute command");
+
+    if status.success() {
+        println!("Daemon Reloaded successfully.");
+    }
+    
+    for service in &service_ls{
+        if config.rootfull {
+            let status = Command::new("systemctl")
+                .arg("restart")
+                .arg(&service)
+                .status()
+                .expect("Failed to execute command");
+        
+            if status.success() {
+                println!("{} Restarted successfully.", &service);
+            }
+        }else{
+            let status = Command::new("systemctl")
+                .arg("--user")
+                .arg("restart")
+                .arg(&service)
+                .status()
+                .expect("Failed to execute command");
+        
+            if status.success() {
+                println!("{} Restarted successfully.", &service);
+            }
+        }
+        
+    }    
 }

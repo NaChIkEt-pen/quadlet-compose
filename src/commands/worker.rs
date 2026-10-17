@@ -114,7 +114,7 @@ pub fn shared_container_builder(
         for env in &service.labels {
             for (key, value) in env {
                 let temp = format!("{}={}", key, value);
-                let push = format!("Label={}", &temp);
+                let push = format!("Label='{}'", &temp);
                 res_string.push_str(&push);
                 res_string.push_str("\n");
             }
