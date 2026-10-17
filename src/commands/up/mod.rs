@@ -84,7 +84,17 @@ pub fn up_main(file_path: &str) {
 
         let status = Command::new("systemctl")
             .arg("--user")
-            .arg("start")
+            .arg("daemon-reload")   
+            .status()
+            .expect("Failed to execute command");
+
+        if status.success() {
+            println!("Command executed successfully.");
+        }
+        
+        let status = Command::new("systemctl")
+            .arg("--user")
+            .arg("restart")
             .arg(&service_ls[0])
             .status()
             .expect("Failed to execute command");

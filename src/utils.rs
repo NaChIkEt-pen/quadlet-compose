@@ -26,6 +26,7 @@ pub enum Commands {
 }
 
 #[derive(Parser)]
+#[command(arg_required_else_help = true)]
 pub struct Args {
     /// Create and start services
     #[command(subcommand)]

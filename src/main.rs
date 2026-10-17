@@ -19,7 +19,8 @@ fn main() {
             print!("{}", file_path);
         }
         None => {
-            println!("There was no subcommand given");
+            // println!("There was no subcommand given");
+            
         }
     }
 }
