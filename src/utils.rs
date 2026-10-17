@@ -14,16 +14,29 @@ pub enum Commands {
         #[arg(short, long, default_value = "./quadlet-compose.yaml", default_value = "./quadlet-compose.yml", default_value = "./compose.yaml", default_value = "./compose.yml")]
         file_path: String,
     },
-    // [Decide]
     /// Status 
     Status {
-        /// Status of Services defined in the Quadlet Compose File
+        /// Status of Containers or Services
+        #[command(subcommand)]
+        r#type: StatusSubCommand,
+    },   
+}
+
+#[derive(Subcommand)]
+pub enum  StatusSubCommand{
+    /// Container Status 
+    Container {
+        /// Status of Containers defined in the Quadlet Compose File
         #[arg(short, long, default_value = "./quadlet-compose.yaml", default_value = "./quadlet-compose.yml", default_value = "./compose.yaml", default_value = "./compose.yml")]
         file_path: String,
     },
-    
+    /// Container Status 
+    Service {
+        /// Status of Services defined in the Quadlet Compose File
+        #[arg(short, long, default_value = "./quadlet-compose.yaml", default_value = "./quadlet-compose.yml", default_value = "./compose.yaml", default_value = "./compose.yml")]
+        file_path: String,
+    },   
 }
-
 #[derive(Parser)]
 #[command(arg_required_else_help = true)]
 pub struct Args {
