@@ -14,12 +14,12 @@ fn main() {
     match &args.command {
         Some(Commands::Up { file_path }) => up_main(file_path),
         Some(Commands::Down { file_path }) => down_main(file_path),
-        Some(Commands::Status { action }) => {
-            match action {
-                StatusSubCommand::ContainerStatus { file_path } =>{
+        Some(Commands::Status { r#type }) => {
+            match r#type {
+                StatusSubCommand::Container { file_path } =>{
                     status_main(true, file_path)
                 }
-                StatusSubCommand::ServiceStatus { file_path } =>{
+                StatusSubCommand::Service { file_path } =>{
                     status_main(false, file_path)
                 }
             }
