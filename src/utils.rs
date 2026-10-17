@@ -5,21 +5,21 @@ use clap::{Parser, Subcommand};
 pub enum Commands {
     /// Create and start services
     Up {
-        /// Provide File Paht for Quadlet Compose
-        #[arg(short, long, default_value = "./quadlet-compose.yaml")]
+        /// Provide File Path for Quadlet Compose
+        #[arg(short, long, default_value = "./quadlet-compose.yaml", default_value = "./compose.yaml", default_value = "./quadlet-compose.yml", default_value = "./compose.yml")]
         file_path: String,
     },
     /// Stop Services
     Down {
-        /// Provide File Paht for Quadlet Compose
-        #[arg(short, long, default_value = "./quadlet-compose.yaml")]
+        /// Provide File Path for Quadlet Compose
+        #[arg(short, long, default_value = "./quadlet-compose.yaml", default_value = "./compose.yaml", default_value = "./quadlet-compose.yml", default_value = "./compose.yml")]
         file_path: String,
     },
     // [Decide]
     /// Status 
     Status {
         /// Status of Services defined in the Quadlet Compose File
-        #[arg(short, long, default_value = "./quadlet-compose.yaml")]
+        #[arg(short, long, default_value = "./quadlet-compose.yaml", default_value = "./compose.yaml", default_value = "./quadlet-compose.yml", default_value = "./compose.yml")]
         file_path: String,
     },
     
