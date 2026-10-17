@@ -1,6 +1,7 @@
-use crate::commands::utils::{Config, Service};
 use std::error::Error;
 use std::{fs, io, path::Path};
+
+use crate::commands::utils::{Config, Service};
 
 pub fn shared_worker_parser(file_path: &str) -> Result<Config, Box<dyn Error>> {
     let text = fs::read_to_string(file_path)?;
