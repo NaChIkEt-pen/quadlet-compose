@@ -1,6 +1,8 @@
 use std::error::Error;
 use std::{fs, io, path::Path};
 
+use podman_rest_client::v5::models::NetworkCreateRequest;
+
 use crate::commands::utils::{Config, Service};
 
 pub fn shared_worker_parser(file_path: &str) -> Result<Config, Box<dyn Error>> {
@@ -10,7 +12,7 @@ pub fn shared_worker_parser(file_path: &str) -> Result<Config, Box<dyn Error>> {
     Ok(config)
 }
 
-pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String, Box<dyn Error>> {
+pub async fn shared_unit_builder(config: &Config, service: &Service) -> Result<String, Box<dyn Error>> {
     let mut res_string = String::new();
 
     let unit_data = &service.unit;
@@ -19,6 +21,11 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
 
     if !&config.network.is_empty() {
         for nw in &config.network {
+            let nw_c_r = NetworkCreateRequest{
+                name: Some(nw.to_string()),
+                ..Default::default()
+            };
+            create_network(config.rootfull.clone(), nw_c_r).await;
             let temp_n_w = format!("{}-network.service", nw);
             network_service.push_str(&temp_n_w);
             network_service.push_str(" ");
@@ -173,18 +180,18 @@ pub fn shared_file_writer(path: String, data: String) -> io::Result<()> {
     fs::write(path, data)
 }
 
-// async fn create_network(rootfull: bool, nw_create_req: NetworkCreateRequest) {
-//     let socket_path = if rootfull {
-//         "unix:///run/podman/podman.sock".to_string()
-//     } else {
-//         "unix:///run/user/1000/podman/podman.sock".to_string()
-//     };
-// 
-//     let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config {
-//         uri: socket_path,
-//         identity_file: None,
-//     })
-//     .await
-//     .unwrap();
-//     let _temp = client.v5().network_create(nw_create_req).await;
-// }
+async fn create_network(rootfull: bool, nw_create_req: NetworkCreateRequest) {
+    let socket_path = if rootfull {
+        "unix:///run/podman/podman.sock".to_string()
+    } else {
+        "unix:///run/user/1000/podman/podman.sock".to_string()
+    };
+
+    let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config {
+        uri: socket_path,
+        identity_file: None,
+    })
+    .await
+    .unwrap();
+    let _temp = client.v5().network_create(nw_create_req).await;
+}
