@@ -18,8 +18,11 @@ pub fn shared_unit_builder(config: &Config, service: &Service) -> Result<String,
     let mut network_service = String::new();
 
     if !&config.network.is_empty() {
-        let temp_n_w = format!("{}-network.service", &config.network);
-        network_service.push_str(&temp_n_w);
+        for nw in &config.network {
+            let temp_n_w = format!("{}-network.service", nw);
+            network_service.push_str(&temp_n_w);
+            network_service.push_str(" ");
+        }
     }
 
     if !unit_data.description.is_empty() {
@@ -58,9 +61,12 @@ pub fn shared_container_builder(
 
     //Network
     if !&config.network.is_empty() {
-        let temp_n_w = format!("Network={}", &config.network);
-        res_string.push_str(&temp_n_w);
-        res_string.push_str("\n\n");
+        for nw in &config.network {
+            let temp_n_w = format!("Network={}", nw);
+            res_string.push_str(&temp_n_w);
+            res_string.push_str("\n");
+        }
+        res_string.push_str("\n");
     }
 
     //ContainerName
@@ -166,3 +172,19 @@ pub fn shared_file_writer(path: String, data: String) -> io::Result<()> {
     }
     fs::write(path, data)
 }
+
+// async fn create_network(rootfull: bool, nw_create_req: NetworkCreateRequest) {
+//     let socket_path = if rootfull {
+//         "unix:///run/podman/podman.sock".to_string()
+//     } else {
+//         "unix:///run/user/1000/podman/podman.sock".to_string()
+//     };
+// 
+//     let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config {
+//         uri: socket_path,
+//         identity_file: None,
+//     })
+//     .await
+//     .unwrap();
+//     let _temp = client.v5().network_create(nw_create_req).await;
+// }
