@@ -41,7 +41,6 @@ pub struct Args {
     pub file_path: String,
 }
 
-
 pub const ROOTFULL_FILE_PATH: &str = "/etc/containers/systemd/";
 pub const ROOTLESS_FILE_PATH: &str = "~/.config/containers/systemd/";
 /*

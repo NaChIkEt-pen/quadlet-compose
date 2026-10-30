@@ -27,7 +27,7 @@ async fn main() {
                     //
                 }
             }
-        },
+        }
         None => {}
     }
 }
