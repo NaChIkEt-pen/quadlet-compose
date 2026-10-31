@@ -1,11 +1,9 @@
-use chrono::format::Numeric::Timestamp;
-use chrono::{DateTime, prelude::*};
-use clap::builder::Str;
+use chrono::{ prelude::*};
 use podman_rest_client;
 use pretty_table::prelude::*;
-use std::borrow::Cow;
 use std::collections::HashMap;
 use std::process::Command;
+use std::time::Duration;
 
 use crate::commands::utils::Config;
 
@@ -99,8 +97,10 @@ pub async fn service_status(config: Config) {
                                 Some(s) => s.trim().to_string(),
                                 None => "".to_string(),
                             };
+                            let trimmed = timestamp.trim();
+                            let without_tz = trimmed.rsplit_once(' ').map(|(dt, _tz)| dt).unwrap_or(trimmed);
                             let naive_dt =
-                                NaiveDateTime::parse_from_str(timestamp.trim(), "%a %Y-%m-%d %T")
+                                NaiveDateTime::parse_from_str(without_tz, "%a %Y-%m-%d %T")
                                     .expect("Failed to parse date");
                             naive_dt.and_utc().timestamp()
                         }
@@ -109,8 +109,9 @@ pub async fn service_status(config: Config) {
                             0
                         }
                     };
-                    // let diff = local_timestamp - service_uptime;
-                    // temp_vec.push(diff.to_string());
+                    let diff = local_timestamp - service_uptime;
+                    let d = Duration::from_secs(diff as u64);
+                    temp_vec.push(humantime::format_duration(d).to_string());
                 } else {
                     temp_vec.push("Stopped".to_string());
                     temp_vec.push("0".to_string());
