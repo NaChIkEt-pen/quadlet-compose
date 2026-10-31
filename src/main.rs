@@ -20,7 +20,7 @@ async fn main() {
             StatusSubCommand::Container {} => status_main(true, file_path).await,
             StatusSubCommand::Service {} => status_main(false, file_path).await,
         },
-        Some(Commands::Logs {  }) => {
+        Some(Commands::Logs {}) => {
             tokio::select! {
                 _ = log_main(file_path) => {}
                 _ = tokio::signal::ctrl_c() => {

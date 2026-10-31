@@ -1,7 +1,11 @@
+use chrono::format::Numeric::Timestamp;
+use chrono::{DateTime, prelude::*};
+use clap::builder::Str;
 use podman_rest_client;
-use std::process::Command;
 use pretty_table::prelude::*;
+use std::borrow::Cow;
 use std::collections::HashMap;
+use std::process::Command;
 
 use crate::commands::utils::Config;
 
@@ -49,7 +53,7 @@ pub async fn container_status(config: Config) {
         if let Some(status) = container_map.get(&service_data.container_name) {
             temp_vec.push(container_name.to_string());
             temp_vec.push(status.to_string());
-        }else{
+        } else {
             temp_vec.push(container_name.to_string());
             temp_vec.push("Not Found".to_string());
         }
@@ -61,7 +65,11 @@ pub async fn container_status(config: Config) {
 
 pub async fn service_status(config: Config) {
     let mut table_data: Vec<Vec<String>> = Vec::new();
-    table_data.push(vec!["Service Name".to_string(), "Status".to_string()]);
+    table_data.push(vec![
+        "Service Name".to_string(),
+        "Status".to_string(),
+        "Uptime".to_string(),
+    ]);
 
     for (service_name, _service_data) in &config.services {
         let mut temp_vec: Vec<String> = Vec::new();
@@ -75,8 +83,37 @@ pub async fn service_status(config: Config) {
             Ok(temp) => {
                 if temp.status.success() {
                     temp_vec.push("Running".to_string());
+                    let local_timestamp = Local::now().timestamp();
+                    let service_up_timestamp = Command::new("systemctl")
+                        .arg("--user")
+                        .arg("show")
+                        .arg("--property=ExecMainStartTimestamp")
+                        .arg(format!("{service_name}.service"))
+                        .output();
+
+                    let service_uptime:i64 = match service_up_timestamp {
+                        Ok(time) => {
+                            let stdout_string = String::from_utf8_lossy(&time.stdout);
+                            let mut split_string_iter = stdout_string.split("=");
+                            let timestamp: String = match split_string_iter.nth(1) {
+                                Some(s) => s.trim().to_string(),
+                                None => "".to_string(),
+                            };
+                            let naive_dt =
+                                NaiveDateTime::parse_from_str(timestamp.trim(), "%a %Y-%m-%d %T")
+                                    .expect("Failed to parse date");
+                            naive_dt.and_utc().timestamp()
+                        }
+                        Err(e) => {
+                            eprintln!("Error: {}", e);
+                            0
+                        }
+                    };
+                    // let diff = local_timestamp - service_uptime;
+                    // temp_vec.push(diff.to_string());
                 } else {
                     temp_vec.push("Stopped".to_string());
+                    temp_vec.push("0".to_string());
                 }
             }
             Err(e) => eprintln!("Error: {}", e),
