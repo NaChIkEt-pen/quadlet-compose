@@ -1,26 +1,33 @@
 use clap::Parser;
-use crate::commands::up::{up_main};
-use crate::commands::down::{down_main};
+
 mod commands;
 mod utils;
-use utils::{Args, Commands};
 
-fn main() {
+use crate::commands::down::down_main;
+use crate::commands::log::log_main;
+use crate::commands::status::status_main;
+use crate::commands::up::up_main;
+use utils::{Args, Commands, StatusSubCommand};
+
+#[tokio::main]
+async fn main() {
     let args = Args::parse();
-    
+    let file_path = &args.file_path;
     match &args.command {
-        Some(Commands::Up { file_path }) => {
-            up_main(file_path)
+        Some(Commands::Up {}) => up_main(file_path).await,
+        Some(Commands::Down {}) => down_main(file_path),
+        Some(Commands::Status { r#type }) => match r#type {
+            StatusSubCommand::Container {} => status_main(true, file_path).await,
+            StatusSubCommand::Service {} => status_main(false, file_path).await,
+        },
+        Some(Commands::Logs {}) => {
+            tokio::select! {
+                _ = log_main(file_path) => {}
+                _ = tokio::signal::ctrl_c() => {
+                    //
+                }
+            }
         }
-        Some(Commands::Down { file_path }) => {
-            down_main(file_path)
-        }
-        Some(Commands::Status { file_path }) => {
-            print!("{}", file_path);
-        }
-        None => {
-            // println!("There was no subcommand given");
-            
-        }
+        None => {}
     }
 }

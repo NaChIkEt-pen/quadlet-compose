@@ -1,13 +1,13 @@
 use std::path::Path;
 use std::process::Command;
 
+mod worker;
+
 use crate::commands::utils::Config;
 use crate::commands::worker as shared_worker;
 use crate::utils::{ROOTFULL_FILE_PATH, ROOTLESS_FILE_PATH};
 
-mod worker;
-
-pub fn up_main(file_path: &str) {
+pub async fn up_main(file_path: &str) {
     let config = match shared_worker::shared_worker_parser(file_path) {
         Ok(cfg) => cfg,
         Err(e) => {
@@ -23,7 +23,7 @@ pub fn up_main(file_path: &str) {
 
         println!("Building {service_name}");
         service_file_content.push_str("[Unit]\n");
-        let unit_data = match shared_worker::shared_unit_builder(&config, &service_data) {
+        let unit_data = match shared_worker::shared_unit_builder(&config, &service_data).await {
             Ok(data) => data,
             Err(e) => {
                 eprintln!("PARSE ERROR: {e}");

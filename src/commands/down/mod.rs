@@ -13,6 +13,20 @@ pub fn down_main(file_path: &str) {
     };
 
     for (service_name, _service_data) in &config.services {
+        let out = Command::new("systemctl")
+            .arg("--user")
+            .arg("is-active")
+            .arg(format!("{service_name}.service"))
+            .output();
+        match out {
+            Ok(status) => {
+                if !status.status.success() {
+                    println!("{service_name} Already Stopped.");
+                    return
+                }
+            }
+            Err(e) => eprintln!("Error: {}", e),
+        }
         if config.rootfull {
             let status = Command::new("systemctl")
                 .arg("stop")
