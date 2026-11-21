@@ -75,6 +75,20 @@ pub struct InstallValue {
     pub wantedby: String,
 }
 
+#[derive(Debug, Deserialize, Serialize, Default)]
+pub struct HealthCheck {
+    #[serde(default)]
+    pub test: String,
+    #[serde(default)]
+    pub interval: String,
+    #[serde(default)]
+    pub timeout: String,
+    #[serde(default)]
+    pub retries: String,
+    #[serde(default)]
+    pub start_period: String,
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Service {
@@ -91,7 +105,19 @@ pub struct Service {
     pub labels: Vec<HashMap<String, MultiValue>>,
     #[serde(default)]
     pub environment: Vec<HashMap<String, MultiValue>>,
+    #[serde(default)]
+    pub environment_file: String,
     pub service: ServiceValue,
     #[serde(default)]
     pub install: InstallValue,
+    #[serde(default)]
+    pub pull: String,
+    #[serde(default)]
+    pub exec: String,
+    #[serde(default)]
+    pub healthcheck: Option<HealthCheck>,
+    #[serde(default)]
+    pub security_label_disable: bool,
+    #[serde(default)]
+    pub no_new_privileges: bool,
 }
