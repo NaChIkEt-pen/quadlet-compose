@@ -278,16 +278,7 @@ pub fn shared_file_writer(path: String, data: String) -> io::Result<()> {
 }
 
 async fn create_network(rootfull: bool, nw_create_req: NetworkCreateRequest) {
-    let socket_path = if rootfull {
-        "unix:///run/podman/podman.sock".to_string()
-    } else {
-        "unix:///run/user/1000/podman/podman.sock".to_string()
-    };
-
-    let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config {
-        uri: socket_path,
-        identity_file: None,
-    })
+    let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config::guess().await.unwrap())
     .await
     .unwrap();
     let _temp = client.v5().network_create(nw_create_req).await;

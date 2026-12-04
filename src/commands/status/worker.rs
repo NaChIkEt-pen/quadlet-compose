@@ -1,4 +1,4 @@
-use chrono::{ prelude::*};
+use chrono::prelude::*;
 use podman_rest_client;
 use pretty_table::prelude::*;
 use std::collections::HashMap;
