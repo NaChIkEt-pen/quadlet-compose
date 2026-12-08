@@ -28,7 +28,7 @@ pub async fn shared_unit_builder(
                 name: Some(nw.to_string()),
                 ..Default::default()
             };
-            create_network(config.rootfull.clone(), nw_c_r).await;
+            create_network(nw_c_r).await;
             let temp_n_w = format!("{}-network.service", nw);
             network_service.push_str(&temp_n_w);
             network_service.push_str(" ");
@@ -277,7 +277,7 @@ pub fn shared_file_writer(path: String, data: String) -> io::Result<()> {
     fs::write(path, data)
 }
 
-async fn create_network(rootfull: bool, nw_create_req: NetworkCreateRequest) {
+async fn create_network(nw_create_req: NetworkCreateRequest) {
     let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config::guess().await.unwrap())
     .await
     .unwrap();
