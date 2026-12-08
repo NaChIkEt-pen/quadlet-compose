@@ -1530,6 +1530,7 @@ dependencies = [
  "pretty-table",
  "serde",
  "serde-saphyr",
+ "serde_json",
  "shellexpand",
  "strip-ansi-escapes",
  "tokio",

@@ -1,4 +1,4 @@
-use chrono::{ prelude::*};
+use chrono::prelude::*;
 use podman_rest_client;
 use pretty_table::prelude::*;
 use std::collections::HashMap;
@@ -11,16 +11,7 @@ pub async fn container_status(config: Config) {
     let mut table_data: Vec<Vec<String>> = Vec::new();
     table_data.push(vec!["Container Name".to_string(), "Status".to_string()]);
 
-    let socket_path = if config.rootfull {
-        "unix:///run/podman/podman.sock".to_string()
-    } else {
-        "unix:///run/user/1000/podman/podman.sock".to_string()
-    };
-
-    let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config {
-        uri: socket_path,
-        identity_file: None,
-    })
+    let client = podman_rest_client::PodmanRestClient::new(podman_rest_client::Config::guess().await.unwrap())
     .await
     .unwrap();
 
@@ -89,7 +80,7 @@ pub async fn service_status(config: Config) {
                         .arg(format!("{service_name}.service"))
                         .output();
 
-                    let service_uptime:i64 = match service_up_timestamp {
+                    let service_uptime: i64 = match service_up_timestamp {
                         Ok(time) => {
                             let stdout_string = String::from_utf8_lossy(&time.stdout);
                             let mut split_string_iter = stdout_string.split("=");
@@ -98,20 +89,27 @@ pub async fn service_status(config: Config) {
                                 None => "".to_string(),
                             };
                             let trimmed = timestamp.trim();
-                            let without_tz = trimmed.rsplit_once(' ').map(|(dt, _tz)| dt).unwrap_or(trimmed);
-                            let naive_dt =
-                                NaiveDateTime::parse_from_str(without_tz, "%a %Y-%m-%d %T")
-                                    .expect("Failed to parse date");
-                            naive_dt.and_utc().timestamp()
+                            let without_tz = trimmed
+                                .rsplit_once(' ')
+                                .map(|(dt, _tz)| dt)
+                                .unwrap_or(trimmed);
+                            NaiveDateTime::parse_from_str(without_tz, "%a %Y-%m-%d %T")
+                                .ok()
+                                .and_then(|naive| Local.from_local_datetime(&naive).single())
+                                .map(|dt| dt.timestamp())
+                                .unwrap_or_else(|| {
+                                    eprintln!("Failed to parse service timestamp: {timestamp}");
+                                    local_timestamp // yields 0 uptime instead of garbage
+                                })
                         }
                         Err(e) => {
                             eprintln!("Error: {}", e);
-                            0
+                            local_timestamp
                         }
                     };
-                    let diff = local_timestamp - service_uptime;
-                    let d = Duration::from_secs(diff as u64);
-                    temp_vec.push(humantime::format_duration(d).to_string());
+                    let diff = (local_timestamp - service_uptime).max(0) as u64;
+                    temp_vec
+                        .push(humantime::format_duration(Duration::from_secs(diff)).to_string());
                 } else {
                     temp_vec.push("Stopped".to_string());
                     temp_vec.push("0".to_string());

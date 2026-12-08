@@ -2,7 +2,7 @@
 
 Run Podman containers as systemd services using Quadlet, driven by a single compose-style YAML file.
 
-`quadlet-compose` is a Rust CLI that reads a YAML file describing your services, generates a [Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html) `.container` unit for each one, and manages the resulting systemd services with familiar compose-style commands (`up`, `down`, `status`, `logs`). Containers run under systemd supervision: they start on boot, restart on failure, and log to the journal.
+`quadlet-compose` is a Rust CLI that reads a YAML file describing your services, generates a [Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html) `.container` unit for each one, and manages the resulting systemd services with familiar compose-style commands (`up`, `down`, `status`, `logs`, `prune`). Containers run under systemd supervision: they start on boot, restart on failure, and log to the journal.
 
 ## How it works
 
@@ -52,6 +52,7 @@ Running the binary without arguments prints help.
 | `down` | Stop every service in the compose file (generated `.container` files are kept) |
 | `status container` | Show container name and state for each service, via the Podman REST API |
 | `status service` | Show systemd service name, state, and uptime |
+| `prune` | Remove Podman images that are not referenced by any container (does not use the compose file) |
 | `logs` | Follow journal output of all services, prefixed with the service name; stop with Ctrl-C |
 
 Options:
@@ -65,6 +66,7 @@ Examples:
 ```sh
 quadlet-compose up
 quadlet-compose -f ./my-stack.yaml status service
+quadlet-compose prune
 quadlet-compose logs
 ```
 
@@ -195,11 +197,10 @@ systemd generates a matching `paperless-broker.service` from this file, which is
 |---|---|---|
 | Quadlet directory | `~/.config/containers/systemd/` | `/etc/containers/systemd/` |
 | systemd services | user services (`systemctl --user`) | system services (`systemctl`, requires root) |
-| Podman socket used | `/run/user/1000/podman/podman.sock` (currently hard-coded) | `/run/podman/podman.sock` |
+| Podman socket used | auto-detected | auto-detected |
 
 ## Known limitations
 
-- The rootless Podman socket path is hard-coded to `/run/user/1000/podman/podman.sock`, so rootless mode currently assumes the first user (UID 1000).
 - Not every Quadlet `[Container]` option is supported yet; see the roadmap below.
 
 ## Roadmap
@@ -214,4 +215,4 @@ cargo run -- up             # run locally
 cargo check --all-targets   # what CI runs on every push and pull request
 ```
 
-The command implementations live in `src/commands/` (`up`, `down`, `status`, `log`), and the compose file schema and Quadlet generation logic live in `src/commands/utils.rs` and `src/commands/worker.rs`.
+The command implementations live in `src/commands/` (`up`, `down`, `status`, `log`, `prune`), and the compose file schema and Quadlet generation logic live in `src/commands/utils.rs` and `src/commands/worker.rs`.

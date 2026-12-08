@@ -12,6 +12,7 @@ pub enum Commands {
         #[command(subcommand)]
         r#type: StatusSubCommand,
     },
+    Prune {},
     /// Follow Service Logs
     Logs {},
 }
